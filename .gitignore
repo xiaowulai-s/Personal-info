@@ -1,0 +1,34 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules/
+/package-lock.json
+/yarn.lock
+
+# build outputs
+/public/
+/hugo_stats.json
+
+# configs
+/.archived-builds/
+/themes/!hugo-theme-lovit/*.git
+
+# archives
+/*.tar
+/*.zip
+/*.gz
+
+# misc
+.DS_Store
+*.swp
+*.tmp
+*~
+
+# GitHub Pages workflow cache
+.github/cache/
+
+# IDE
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project

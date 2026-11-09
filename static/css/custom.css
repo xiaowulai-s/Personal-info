@@ -1,0 +1,196 @@
+/* Custom Pink Theme Styles */
+
+:root {
+    --primary-color: #ffb6c1;      /* Light Pink */
+    --primary-dark: #ff9eb0;       /* Darker Pink */
+    --primary-light: #ffc4cf;      /* Lighter Pink */
+    --background-color: #fff0f5;   /* Lavender Blush */
+    --text-primary: #333333;       /* Primary Text */
+    --text-secondary: #666666;     /* Secondary Text */
+    --accent-color: #ff69b4;       /* Hot Pink Accent */
+}
+
+body {
+    background-color: var(--background-color);
+    color: var(--text-primary);
+}
+
+/* Header & Navigation */
+.site-header {
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+    box-shadow: 0 2px 10px rgba(255, 182, 193, 0.3);
+}
+
+.nav-item:hover {
+    color: white;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--primary-color);
+    border: 2px solid var(--primary-color);
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 182, 193, 0.4);
+}
+
+/* Card Styling */
+.card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(255, 182, 193, 0.2);
+    border: 1px solid var(--primary-light);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 24px rgba(255, 182, 193, 0.3);
+}
+
+/* Tags and Categories */
+.tag {
+    background-color: var(--primary-light);
+    color: var(--text-primary);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.85rem;
+    transition: background-color 0.2s ease;
+}
+
+.tag:hover {
+    background-color: var(--primary-color);
+}
+
+.category {
+    background-color: var(--accent-color);
+    color: white;
+    border-radius: 8px;
+    padding: 2px 10px;
+    font-size: 0.8rem;
+}
+
+/* Code Blocks */
+pre {
+    background: linear-gradient(135deg, #f8f9fa, #ffeef0);
+    border-left: 4px solid var(--primary-color);
+}
+
+code {
+    background-color: #fefefe;
+    border: 1px solid var(--primary-light);
+    border-radius: 4px;
+    padding: 2px 6px;
+}
+
+pre > code {
+    background: none;
+    border: none;
+    padding: 0;
+}
+
+/* Sidebar */
+.sidebar {
+    background: white;
+    border-right: 3px solid var(--primary-color);
+    box-shadow: -2px 0 10px rgba(255, 182, 193, 0.1);
+}
+
+/* Footer */
+.site-footer {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: white;
+}
+
+.site-footer a {
+    color: white;
+    text-decoration: underline;
+}
+
+/* Links */
+a {
+    color: var(--accent-color);
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    color: var(--primary-dark);
+    text-decoration: none;
+}
+
+/* Table of Contents */
+.table-of-contents {
+    background-color: #fff9fa;
+    border-left: 4px solid var(--primary-color);
+    padding: 15px;
+    margin: 20px 0;
+    border-radius: 4px;
+}
+
+/* Blockquotes */
+blockquote {
+    border-left: 5px solid var(--primary-color);
+    background-color: #fff9fa;
+    padding: 15px 20px;
+    margin: 20px 0;
+    color: var(--text-secondary);
+}
+
+/* Highlight Selection */
+::selection {
+    background-color: var(--primary-light);
+    color: var(--text-primary);
+}
+
+::-moz-selection {
+    background-color: var(--primary-light);
+    color: var(--text-primary);
+}
+
+/* Loading Animations */
+@keyframes fadeInPink {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeInPink 0.6s ease-out forwards;
+}
+
+/* Form Elements */
+input[type="text"],
+input[type="email"],
+textarea,
+select {
+    border: 2px solid var(--primary-light);
+    border-radius: 8px;
+    padding: 10px 12px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(255, 182, 193, 0.2);
+}
+
+button:focus,
+input[type="submit"]:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(255, 182, 193, 0.4);
+}
