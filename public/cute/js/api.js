@@ -1,9 +1,52 @@
-/* API helpers. Every endpoint has a localStorage fallback so the site
-   still works on GitHub Pages / local preview without the Cloudflare backend. */
+/* API helpers.
+   5xx / 网络错误 → localStorage 预览模式回退（原有行为）。
+   4xx（服务端明确拒绝，例如限流 429）→ 不回退、不假成功：提示用户并返回服务端真实数据。 */
+
+const isClientError = (e) =>
+  e && typeof e.status === "number" && e.status >= 400 && e.status < 500;
+
+let noticeTimer;
+function notice(msg) {
+  // 事件供页面以后自行接管；没有监听器也有下面的 toast 兜底
+  if (typeof window !== "undefined" && window.dispatchEvent && typeof CustomEvent !== "undefined") {
+    window.dispatchEvent(new CustomEvent("api-rejected", { detail: msg }));
+  }
+  if (typeof document === "undefined" || !document.body) return;
+  let el = document.querySelector("#apiNotice");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "apiNotice";
+    el.setAttribute("role", "status");
+    el.setAttribute("aria-live", "polite");
+    el.style.cssText = [
+      "position:fixed", "left:50%", "bottom:28px", "transform:translateX(-50%)",
+      "z-index:9999", "max-width:min(90vw,420px)", "padding:.8rem 1.4rem",
+      "border-radius:999px", "background:var(--card,#fff)", "color:var(--ink,#5a4a55)",
+      "font-family:var(--font-cute,'ZCOOL KuaiLe',sans-serif)", "font-size:.95rem",
+      "box-shadow:0 8px 32px #f4679d33", "border:2px solid var(--pri,#ff8fb8)",
+      "backdrop-filter:blur(14px)", "opacity:0", "transition:opacity .25s",
+      "pointer-events:none", "text-align:center",
+    ].join(";");
+    document.body.appendChild(el);
+  }
+  el.textContent = msg; // textContent，不注入 HTML
+  el.style.opacity = "1";
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => { el.style.opacity = "0"; }, 3200);
+}
 
 async function req(path, opts) {
   const r = await fetch(path, opts);
-  if (!r.ok) throw new Error("api " + r.status);
+  if (!r.ok) {
+    const err = new Error("api " + r.status);
+    err.status = r.status;
+    if (isClientError(err)) {
+      notice(r.status === 429
+        ? "发送太频繁啦，歇一会儿再试 ✿"
+        : "提交没成功，检查一下内容再试 ✿");
+    }
+    throw err;
+  }
   return r.json();
 }
 const post = (path, data) =>
@@ -19,7 +62,8 @@ export async function aiChat(messages) {
   try {
     const { reply } = await post("/api/chat", { mode: "chat", messages: messages.slice(-10) });
     return reply;
-  } catch {
+  } catch (e) {
+    if (isClientError(e)) return "（刚刚发送太快啦，等一下再和锐锐酱说话 ✿）";
     return "AI 服务还没连上（预览模式）。部署到 Cloudflare 之后我就能真的陪你聊天啦 (｡•́︿•̀｡)";
   }
 }
@@ -34,7 +78,9 @@ export async function boardList() {
 }
 export async function boardPost(item) {
   try { return await post("/api/board", item); }
-  catch {
+  catch (e) {
+    // 4xx 是明确拒绝：绝不能把内容写进 localStorage 假装成功
+    if (isClientError(e)) return await boardList();
     const list = ls.get("board", []); list.unshift(item);
     ls.set("board", list.slice(0, 50)); return list;
   }
@@ -46,7 +92,8 @@ export async function forumThreads() {
 }
 export async function forumNew(t) {
   try { return await post("/api/forum", { op: "thread", ...t }); }
-  catch {
+  catch (e) {
+    if (isClientError(e)) return await forumThreads();
     const list = ls.get("forum", []);
     list.unshift({ ...t, id: "l" + Date.now(), t: Date.now(), replies: [] });
     ls.set("forum", list); return list;
@@ -54,7 +101,8 @@ export async function forumNew(t) {
 }
 export async function forumReply(id, r) {
   try { return await post("/api/forum", { op: "reply", id, ...r }); }
-  catch {
+  catch (e) {
+    if (isClientError(e)) return await forumThreads();
     const list = ls.get("forum", []);
     const th = list.find((x) => x.id === id);
     if (th) th.replies.push({ ...r, t: Date.now() });
@@ -69,7 +117,8 @@ export async function roomFetch(since) {
 }
 export async function roomSend(msg) {
   try { return await post("/api/room", msg); }
-  catch {
+  catch (e) {
+    if (isClientError(e)) return await roomFetch(0);
     const list = ls.get("room", []);
     list.push({ ...msg, t: Date.now() });
     if (/@锐锐酱/.test(msg.text))
@@ -84,7 +133,8 @@ export async function rateGet() {
 }
 export async function ratePost(id, stars) {
   try { return await post("/api/rate", { id, stars }); }
-  catch {
+  catch (e) {
+    if (isClientError(e)) return await rateGet();
     const all = ls.get("rates", {});
     const r = all[id] || { sum: 0, count: 0 };
     r.sum += stars; r.count++; all[id] = r;

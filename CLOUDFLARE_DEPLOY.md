@@ -43,7 +43,7 @@ Cloudflare 项目名：**`chanray`**　默认域：`chanray.pages.dev`（已 307
 - 局限：计数在每个 isolate 内存里，多实例下是近似值；要硬限流得上 Cloudflare Rate Limiting / Durable Objects。
 - 下划线前缀的共用模块不会被 Pages 暴露成路由：`GET /api/_ai` 实测 404，`_guard.js` 同理。
 
-**输入清洗 / 幂等去重**：`_guard.js` 的 `clean()` 剥离控制字符、零宽字符与 bidi 覆盖符，折叠空格但保留换行；所有写接口的文本字段先清洗再校验长度。`duplicate()` 对同一 IP 60 秒内的相同内容**返回原列表（HTTP 200）、不写第二条** —— 故意不用 4xx，因为 `public/cute/js/api.js` 的 `post()` 遇到非 2xx 会静默退回 localStorage，会让用户误以为发出去了。前端渲染已有 `esc()`，KV 里的 `<h1>很棒</h1>` 是注入尝试但已被转义。**未做**敏感词库 / 人工审核队列：需要词表与审核口径，容易误伤。
+**输入清洗 / 幂等去重**：`_guard.js` 的 `clean()` 剥离控制字符、零宽字符与 bidi 覆盖符，折叠空格但保留换行；所有写接口的文本字段先清洗再校验长度。`duplicate()` 对同一 IP 60 秒内的相同内容**返回原列表（HTTP 200）、不写第二条** —— 用幂等而不是 4xx，用户无感。`public/cute/js/api.js` 已修复 4xx 处理：服务端明确拒绝时**不写 localStorage**、弹提示并返回服务端真实数据；只有 5xx / 网络错误才回退预览模式。前端渲染已有 `esc()`，KV 里的 `<h1>很棒</h1>` 是注入尝试但已被转义。**未做**敏感词库 / 人工审核队列：需要词表与审核口径，容易误伤。
 
 **KV 并发写（只缓解，未根治）**：`room`/`forum` 原先在 `await askAI()`（可能数秒）之后才 `put`，期间别人的消息会被整表覆盖。现改为**先落盘用户内容 → 再调 AI → AI 回复单独重读再写**，把 `get→put` 窗口从数秒压到毫秒级。KV 最终一致、无原子写/CAS，多 isolate 并发仍可能丢数据；根治要换 Durable Objects 或 D1（需新增 Cloudflare 绑定，属生产配置变更，未做）。
 
@@ -271,6 +271,7 @@ curl.exe -Iv https://xn--wqv704g2uc.com 2>&1 | Select-String "issuer|subject|HTT
 | 2026-11-11 补测：输入清洗 + 接口集成测试 | ✅ 15/15 通过（clean / duplicate / 限流回归 / mock KV 下 board、room、forum 写入与幂等） |
 | 2026-11-11 补测：头像本地化 | ✅ 产物无 `raw.githubusercontent.com`；`/cute/photo/avatar.jpg` 在 `dist/client` 且字节一致 |
 | 2026-11-11 补测：cute 静态页 | ✅ 9 页预渲染（比原来多 2 页，crawler 跟进新链接），但 3 个 HTML 的 md5 与 `public/cute/` 完全一致，未被覆盖 |
+| 2026-11-11 补测：4xx 回退修复 | ✅ 12/12 通过（429/400 不写 localStorage、返回服务端真实列表、派发提示；5xx 与网络错误仍回退；200 正常；esc 回归） |
 
 预览图：`preview-home.png`、`preview-works.png`、`preview-cute.png`。
 
@@ -291,7 +292,8 @@ curl.exe -Iv https://xn--wqv704g2uc.com 2>&1 | Select-String "issuer|subject|HTT
 | 改了代码但线上没更新 | 确认 Cloudflare Pages 项目的生产分支是 `main`，且没被 GitHub Pages workflow 的产物覆盖（两者独立，不会互相覆盖） |
 | 构建在 Cloudflare 上失败但本地成功 | 检查环境变量 `NODE_VERSION=22`；仓库有 `bun.lock`，若用 npm 会忽略它，必要时改 `bun install && bun run build` |
 | 想用子域（如 `blog.xn--wqv704g2uc.com`） | 免费 Universal SSL 只覆盖一级子域，二级要 Advanced Certificate |
-| 写接口返回 429 `rate limited` | 触发新增的应用层限流，见「接口限流」调对应 `MAX_PER_MIN` |
+| 写接口返回 429 `rate limited` | 触发新增的应用层限流，见「写接口防护」调对应 `MAX_PER_MIN` |
+| 被限流后留言「看起来发出去了」 | 已修复：4xx 不再写 localStorage，会弹提示并返回服务端真实列表 |
 | 论坛/聊天室 @锐锐酱 偶尔不回话 | AI 限流（3 次/分钟）命中，消息已正常发出、只跳过 AI；不是 key 失效 |
 | push 到 `xiaowulai-s/Personal-info` 后线上没更新 | Pages 项目可能仍连旧仓库；检查 `deploy-cloudflare.yml` 的两个 Secret 是否配置 |
 | Actions 的 Build 步骤失败 | 曾因仓库只有 `bun.lock` 却走 `npm install`；workflow 已统一改为 bun |
