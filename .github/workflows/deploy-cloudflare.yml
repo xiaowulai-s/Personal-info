@@ -13,7 +13,9 @@ name: Deploy Cloudflare Pages
 #   Account · Workers KV Storage    : Edit
 #   Account · Account Settings      : Read
 #
-# 没配 Token 时本 workflow 只会构建、不会部署，不会让仓库变红。
+# 没配 Token 时本 workflow 只构建、不部署（部署相关步骤会 skipped）。
+# 仓库只有 bun.lock、没有 package-lock.json：必须走 bun，否则 npm 会解析出
+# 与本地不同的依赖树，Build 会失败（2026-11-11 CI 实测）。
 
 on:
   push:
@@ -43,11 +45,16 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
+
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: bun install --frozen-lockfile
 
       - name: Build
-        run: npm run build
+        run: bun run build
 
       - name: Check deploy credentials
         id: creds

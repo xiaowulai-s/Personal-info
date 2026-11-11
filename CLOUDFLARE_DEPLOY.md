@@ -118,13 +118,13 @@ git push -u origin main
 | 仓库 | `Chanray-May9/Chanray`（当时填的；新代码仓库是 `xiaowulai-s/Personal-info`，以控制台实际绑定为准） |
 | 生产分支 | `main` |
 | Framework preset | `None`（或 `Vite`，两者都可以，关键是下面两项） |
-| Build command | `npm ci --no-audit --no-fund \|\| npm install --no-audit --no-fund; npm run build` |
+| Build command | `bun install --frozen-lockfile && bun run build` |
 | Build output directory | `dist/client` |
 | Root directory | 留空 |
-| 环境变量 | `NODE_VERSION = 22` |
+| 环境变量 | `NODE_VERSION = 22`、`BUN_VERSION = 1.4.4` |
 | Build system version | v2（默认） |
 
-> 仓库里有 `bun.lock`，想用 Bun 就把 Build command 改成 `bun install && bun run build`，并在环境变量里设 `BUN_VERSION = 1.4.2`。两种实测都能出 `dist/client`。
+> 仓库里**只有 `bun.lock`、没有 `package-lock.json`**，统一走 Bun。GitHub Actions 的 `deploy-cloudflare.yml` 已于 2026-11-11 改成同一套命令 —— 之前 CI 用 npm，解析出的依赖树与本地不一致，`Build` 步骤失败。本地 `bun install --frozen-lockfile` + `bun run build` 已实测通过。
 
 点 **Save and Deploy**。构建日志最后应该出现：
 
@@ -285,6 +285,8 @@ curl.exe -Iv https://xn--wqv704g2uc.com 2>&1 | Select-String "issuer|subject|HTT
 | 写接口返回 429 `rate limited` | 触发新增的应用层限流，见「接口限流」调对应 `MAX_PER_MIN` |
 | 论坛/聊天室 @锐锐酱 偶尔不回话 | AI 限流（3 次/分钟）命中，消息已正常发出、只跳过 AI；不是 key 失效 |
 | push 到 `xiaowulai-s/Personal-info` 后线上没更新 | Pages 项目可能仍连旧仓库；检查 `deploy-cloudflare.yml` 的两个 Secret 是否配置 |
+| Actions 的 Build 步骤失败 | 曾因仓库只有 `bun.lock` 却走 `npm install`；workflow 已统一改为 bun |
+| Actions 显示部署步骤 skipped | 没配 `CLOUDFLARE_API_TOKEN`，只构建不部署 —— 这是预期行为，线上不会变 |
 
 ---
 
