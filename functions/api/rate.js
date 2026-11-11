@@ -1,5 +1,7 @@
 // Photo star ratings in KV: { photoId: { sum, count } }.
+import { limit, tooMany } from "./_guard.js";
 const KEY = "rates";
+const MAX_PER_MIN = 20;
 
 export async function onRequestGet({ env }) {
   if (!env.BOARD) return json({});
@@ -7,6 +9,8 @@ export async function onRequestGet({ env }) {
 }
 
 export async function onRequestPost({ request, env }) {
+  const g = limit(request, "rate", MAX_PER_MIN);
+  if (!g.ok) return tooMany(g.retry);
   if (!env.BOARD) return json({ error: "KV not bound" }, 500);
   const { id, stars } = await request.json().catch(() => ({}));
   const n = +stars;

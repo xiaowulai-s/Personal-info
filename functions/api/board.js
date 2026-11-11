@@ -1,5 +1,7 @@
 // Guestbook backed by Cloudflare KV. Bind a KV namespace named BOARD to the Pages project.
+import { limit, tooMany } from "./_guard.js";
 const KEY = "guestbook";
+const MAX_PER_MIN = 5;
 
 export async function onRequestGet({ env }) {
   if (!env.BOARD) return json([], 200);
@@ -8,6 +10,8 @@ export async function onRequestGet({ env }) {
 }
 
 export async function onRequestPost({ request, env }) {
+  const g = limit(request, "board", MAX_PER_MIN);
+  if (!g.ok) return tooMany(g.retry);
   if (!env.BOARD) return json({ error: "KV not bound" }, 500);
   const { name, msg } = await request.json().catch(() => ({}));
   if (!name || !msg || String(name).length > 16 || String(msg).length > 120)

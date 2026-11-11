@@ -1,11 +1,16 @@
 // AI endpoint: chat with 锐锐酱, or generate a site theme from a description.
 import { askAI, PERSONA } from "./_ai.js";
+import { limit, tooMany } from "./_guard.js";
+const MAX_PER_MIN = 8;
+const MAX_PROMPT_CHARS = 4000;
 
 const THEME_SYSTEM = `你是网站换装魔法师。用户描述想要的网站风格，你输出一个JSON对象（不要markdown代码块），格式：
 {"theme":{"--bg":"页面背景色","--bg2":"次背景色","--pri":"主题色(可爱明亮)","--pri-deep":"深主题色","--acc":"点缀色","--ink":"正文字色(要和背景有足够对比度)","--ink-soft":"浅字色","--fs":"字号如16px或18px","--radius":"圆角如1.6rem"},"comment":"一句可爱的变身宣言(20字内)"}
 所有颜色用hex。保持整体柔和可爱、可读性好。只输出JSON。`;
 
 export async function onRequestPost({ request, env }) {
+  const g = limit(request, "chat", MAX_PER_MIN);
+  if (!g.ok) return tooMany(g.retry);
   if (!env.ZHIPU_API_KEY) return json({ error: "ZHIPU_API_KEY not configured" }, 500);
   const body = await request.json().catch(() => ({}));
 
@@ -17,7 +22,20 @@ export async function onRequestPost({ request, env }) {
     } catch { return json({ error: "bad theme json" }, 502); }
   }
 
-  const reply = await askAI(env, Array.isArray(body.messages) ? body.messages.slice(-10) : [], { system: PERSONA });
+  // 截断历史消息，避免超长 prompt 打爆上游 token 额度
+  const messages = Array.isArray(body.messages) ? body.messages.slice(-10) : [];
+  let total = 0;
+  const safe = [];
+  for (const m of messages) {
+    const content = String(m?.content ?? "").slice(0, 1000);
+    if (!content.trim()) continue;
+    if (total + content.length > MAX_PROMPT_CHARS) break;
+    total += content.length;
+    safe.push({ role: m?.role === "assistant" ? "assistant" : "user", content });
+  }
+  if (!safe.length) return json({ error: "empty messages" }, 400);
+
+  const reply = await askAI(env, safe, { system: PERSONA });
   return reply ? json({ reply }) : json({ error: "upstream" }, 502);
 }
 

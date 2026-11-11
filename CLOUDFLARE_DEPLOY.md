@@ -1,8 +1,46 @@
-# 郭权锐.com → Cloudflare Pages 部署手册
+# 郭权锐.com → Cloudflare Pages 运维手册
+
+> **状态：已上线**（2026-11-11 只读复测）。下面的「部署步骤」是当时的实施记录，保留作回滚/重建参考，不需要重做。
 
 站点：`https://郭权锐.com`　punycode：**`xn--wqv704g2uc.com`**
-Cloudflare 项目名：**`chanray`**　默认域：`chanray.pages.dev`
-仓库：`Chanray-May9/Chanray`（分支 `main`）
+Cloudflare 项目名：**`chanray`**　默认域：`chanray.pages.dev`（已 307 跳到中文域）
+**代码仓库（本地 `origin`）：`xiaowulai-s/Personal-info`** — `https://github.com/xiaowulai-s/Personal-info.git`，分支 `main`
+
+> 旧文档里的 `Chanray-May9/Chanray` 是当时 Cloudflare Pages 建项目时填的仓库，**不是**现在的代码仓库，别往那边推。Pages 控制台实际连的 Git 仓库需自行核对：若仍连旧仓库，push 到新仓库不会触发 Git 集成部署，只能靠 `deploy-cloudflare.yml`（需配 `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`）。
+
+---
+
+## 当前状态（2026-11-11 只读实测）
+
+| 项 | 结果 |
+|---|---|
+| NS 委派 | ✅ `hera/elias.ns.cloudflare.com` |
+| 自定义域 / www / HTTP→HTTPS | ✅ 200 / 200 / 301 |
+| 静态路由 7 条 | ✅ 全 200 |
+| `/api/board`、`rate`、`room`、`forum` GET | ✅ 全 200 |
+| `BOARD` KV | ✅ 已绑定，已有真实留言数据 |
+| `ZHIPU_API_KEY` | ⚠️ 未验证（未发 POST，避免消耗线上额度） |
+| 本地 git | `main` 已提交、**尚未 push**；远端为空仓库，可直接快进推送 |
+
+---
+
+## 接口限流（2026-11-11 新增，待部署）
+
+共用模块 `functions/api/_guard.js`：按 `CF-Connecting-IP` + 接口名的**内存滑动窗口**（60 秒），超限返回 `429` + `Retry-After`。零 KV 写，避免吃掉每天 1000 次写额度、把限流器本身变成 DoS 入口。
+
+| 接口 | 阈值/分钟 | 调参位置 |
+|---|---|---|
+| `board` 留言 | 5 | `board.js` `MAX_PER_MIN` |
+| `rate` 评分 | 20 | `rate.js` `MAX_PER_MIN` |
+| `room` 聊天 | 15 | `room.js` `MAX_PER_MIN` |
+| `forum` 发帖/回复 | 8 | `forum.js` `MAX_PER_MIN` |
+| `chat` AI 对话/换装 | 8 | `chat.js` `MAX_PER_MIN` |
+| `@锐锐酱`（room/forum） | 3 | `MAX_AI_PER_MIN` |
+
+- AI 闸命中时**不丢用户消息**，只跳过 AI 回复 —— 防止有人刷 `@锐锐酱` 烧智谱额度。
+- `chat` 另加 prompt 截断：最多 10 条历史、每条 1000 字、总计 4000 字。
+- 局限：计数在每个 isolate 内存里，多实例下是近似值；要硬限流得上 Cloudflare Rate Limiting / Durable Objects。
+- 下划线前缀的共用模块不会被 Pages 暴露成路由：`GET /api/_ai` 实测 404，`_guard.js` 同理。
 
 ---
 
@@ -42,17 +80,19 @@ Cloudflare（DNS + CDN + 证书）
 
 ---
 
-## 部署步骤
+## 部署步骤（历史记录，2–9 已完成，仅作回滚参考）
 
-### 1. 推代码
+### 1. 推代码 —— **待执行**
+
+本地已完成基线提交，按约定**攒批再 push**，首次推送会创建远端 `main`：
 
 ```powershell
-git add -A
-git commit -m "deploy: Cloudflare Pages 根域部署（base 改 /，加 _routes.json 与 pages 配置）"
-git push origin main
+git push -u origin main
 ```
 
-### 2. Dynadot：NS 换成 Cloudflare
+> 仓库是 public 的，push 等于公开源码（`wrangler.jsonc` 的 KV id、`deploy-cloudflare.yml` 的 account id 会一并公开，无密钥）。推之前确认账号有写权限。
+
+### 2. Dynadot：NS 换成 Cloudflare（已完成）
 
 1. Dynadot → **My Domains → Manage Domains**
 2. `郭权锐.com` 行 → **Action → Name Servers**
@@ -75,7 +115,7 @@ git push origin main
 
 | 配置项 | 值 |
 |---|---|
-| 仓库 | `Chanray-May9/Chanray` |
+| 仓库 | `Chanray-May9/Chanray`（当时填的；新代码仓库是 `xiaowulai-s/Personal-info`，以控制台实际绑定为准） |
 | 生产分支 | `main` |
 | Framework preset | `None`（或 `Vite`，两者都可以，关键是下面两项） |
 | Build command | `npm ci --no-audit --no-fund \|\| npm install --no-audit --no-fund; npm run build` |
@@ -218,6 +258,10 @@ curl.exe -Iv https://xn--wqv704g2uc.com 2>&1 | Select-String "issuer|subject|HTT
 | `POST /api/forum` | ✅ 建帖返回 id |
 | `POST /api/chat` 无 key | ✅ `{"error":"ZHIPU_API_KEY not configured"}` HTTP 500 |
 | wrangler 识别的项目名 | ✅ `chanray.pages.dev`（来自 `wrangler.jsonc`） |
+| 2026-11-11 补测：`bun run build` | ✅ 7 页预渲染，`_routes.json` 在 `dist/client` |
+| 2026-11-11 补测：`node --check functions/api/*.js` | ✅ 7 个文件语法全通过（Node 22.22.2） |
+| 2026-11-11 补测：限流单测 | ✅ 8/8 通过（阈值、429 + `Retry-After`、IP/scope 隔离、窗口过期恢复、可信 IP 优先） |
+| 2026-11-11 补测：`GET /api/_ai` | ✅ 404（下划线共用模块不暴露为路由） |
 
 预览图：`preview-home.png`、`preview-works.png`、`preview-cute.png`。
 
@@ -238,6 +282,9 @@ curl.exe -Iv https://xn--wqv704g2uc.com 2>&1 | Select-String "issuer|subject|HTT
 | 改了代码但线上没更新 | 确认 Cloudflare Pages 项目的生产分支是 `main`，且没被 GitHub Pages workflow 的产物覆盖（两者独立，不会互相覆盖） |
 | 构建在 Cloudflare 上失败但本地成功 | 检查环境变量 `NODE_VERSION=22`；仓库有 `bun.lock`，若用 npm 会忽略它，必要时改 `bun install && bun run build` |
 | 想用子域（如 `blog.xn--wqv704g2uc.com`） | 免费 Universal SSL 只覆盖一级子域，二级要 Advanced Certificate |
+| 写接口返回 429 `rate limited` | 触发新增的应用层限流，见「接口限流」调对应 `MAX_PER_MIN` |
+| 论坛/聊天室 @锐锐酱 偶尔不回话 | AI 限流（3 次/分钟）命中，消息已正常发出、只跳过 AI；不是 key 失效 |
+| push 到 `xiaowulai-s/Personal-info` 后线上没更新 | Pages 项目可能仍连旧仓库；检查 `deploy-cloudflare.yml` 的两个 Secret 是否配置 |
 
 ---
 
