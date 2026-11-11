@@ -1,34 +1,35 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
 
-# dependencies
-/node_modules/
-/package-lock.json
-/yarn.lock
+node_modules
+dist
+dist-ssr
+.output
+.vinxi
+.tanstack/**
+.nitro
+*.local
 
-# build outputs
-/public/
-/hugo_stats.json
+# Wrangler / Cloudflare
+.wrangler/
+.dev.vars
 
-# configs
-/.archived-builds/
-/themes/!hugo-theme-lovit/*.git
-
-# archives
-/*.tar
-/*.zip
-/*.gz
-
-# misc
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
 .DS_Store
-*.swp
-*.tmp
-*~
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 
-# GitHub Pages workflow cache
-.github/cache/
-
-# IDE
-.vscode/
-.idea/
-*.sublime-workspace
-*.sublime-project
+# 本地预览截图
+preview-*.png

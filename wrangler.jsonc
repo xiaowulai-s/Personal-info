@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "chanray",
+  "compatibility_date": "2025-09-24",
+  "compatibility_flags": ["nodejs_compat"],
+  "pages_build_output_dir": "dist/client",
+
+  // KV：访客留言板 / 论坛 / 聊天室 / 照片评分 全部共用这个 namespace
+  // 创建：npx wrangler kv namespace create BOARD
+  // 把返回的 id 填进来，同时到 Pages → Settings → Bindings 里加同名绑定
+  "kv_namespaces": [
+    {
+      "binding": "BOARD",
+      "id": "aad88b80b64c4604b138ef7d3fba54a5"
+    }
+  ]
+
+  // ZHIPU_API_KEY 是机密，不写在这里。
+  // Pages → Settings → Variables and Secrets → 添加加密变量 ZHIPU_API_KEY
+}
