@@ -1,4 +1,4 @@
-// Shared lightweight rate limiter for Pages Functions.
+// Shared request guard for Pages Functions: rate limiting + input hygiene.
 //
 // Scope: per Cloudflare isolate, in-memory sliding window. It is intentionally
 // zero-cost (no KV writes) — writing a counter to KV on every request would
@@ -53,4 +53,33 @@ export function tooMany(retry) {
       "Cache-Control": "no-store",
     },
   });
+}
+
+// ---- input hygiene -------------------------------------------------------
+// Control chars / zero-width marks / bidi overrides are used to sneak content
+// past length checks and to fake "different" messages. Strip them, keep \n.
+const INVISIBLES = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
+
+/** Normalize user text without changing its meaning or length limit. Never throws. */
+export function clean(s) {
+  return String(s ?? "")
+    .replace(INVISIBLES, "")
+    .replace(/[ \t]+/g, " ")
+    .trim();
+}
+
+const recentTexts = new Map();
+
+/** Same IP + same text inside the window → duplicate (caller returns the list idempotently). */
+export function duplicate(request, scope, text) {
+  const key = `${scope}:${clientIp(request)}`;
+  const norm = String(text).toLowerCase();
+  const now = Date.now();
+  const prev = recentTexts.get(key);
+  if (prev && now - prev.at < WINDOW_MS && prev.text === norm) return true;
+  recentTexts.set(key, { text: norm, at: now });
+  if (recentTexts.size > MAX_BUCKETS) {
+    for (const [k, v] of recentTexts) if (now - v.at >= WINDOW_MS) recentTexts.delete(k);
+  }
+  return false;
 }

@@ -169,7 +169,11 @@ function Contact() {
           data-reveal
           className="mt-8 text-center font-mono text-xs uppercase tracking-[0.3em] text-primary"
         >
-          即将上线AI分身,敬请期待！
+          AI 分身「锐锐酱」· 在
+          <a href="/cute/chat.html" className="mx-1 underline underline-offset-4 hover:text-foreground">聊天室</a>
+          /
+          <a href="/cute/forum.html" className="mx-1 underline underline-offset-4 hover:text-foreground">论坛</a>
+          @锐锐酱 召唤
         </div>
       </section>
     </main>

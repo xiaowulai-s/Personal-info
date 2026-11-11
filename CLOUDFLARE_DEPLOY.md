@@ -24,7 +24,7 @@ Cloudflare 项目名：**`chanray`**　默认域：`chanray.pages.dev`（已 307
 
 ---
 
-## 接口限流（2026-11-11 新增，待部署）
+## 写接口防护（2026-11-11 新增，待部署）
 
 共用模块 `functions/api/_guard.js`：按 `CF-Connecting-IP` + 接口名的**内存滑动窗口**（60 秒），超限返回 `429` + `Retry-After`。零 KV 写，避免吃掉每天 1000 次写额度、把限流器本身变成 DoS 入口。
 
@@ -41,6 +41,10 @@ Cloudflare 项目名：**`chanray`**　默认域：`chanray.pages.dev`（已 307
 - `chat` 另加 prompt 截断：最多 10 条历史、每条 1000 字、总计 4000 字。
 - 局限：计数在每个 isolate 内存里，多实例下是近似值；要硬限流得上 Cloudflare Rate Limiting / Durable Objects。
 - 下划线前缀的共用模块不会被 Pages 暴露成路由：`GET /api/_ai` 实测 404，`_guard.js` 同理。
+
+**输入清洗 / 幂等去重**：`_guard.js` 的 `clean()` 剥离控制字符、零宽字符与 bidi 覆盖符，折叠空格但保留换行；所有写接口的文本字段先清洗再校验长度。`duplicate()` 对同一 IP 60 秒内的相同内容**返回原列表（HTTP 200）、不写第二条** —— 故意不用 4xx，因为 `public/cute/js/api.js` 的 `post()` 遇到非 2xx 会静默退回 localStorage，会让用户误以为发出去了。前端渲染已有 `esc()`，KV 里的 `<h1>很棒</h1>` 是注入尝试但已被转义。**未做**敏感词库 / 人工审核队列：需要词表与审核口径，容易误伤。
+
+**KV 并发写（只缓解，未根治）**：`room`/`forum` 原先在 `await askAI()`（可能数秒）之后才 `put`，期间别人的消息会被整表覆盖。现改为**先落盘用户内容 → 再调 AI → AI 回复单独重读再写**，把 `get→put` 窗口从数秒压到毫秒级。KV 最终一致、无原子写/CAS，多 isolate 并发仍可能丢数据；根治要换 Durable Objects 或 D1（需新增 Cloudflare 绑定，属生产配置变更，未做）。
 
 ---
 
@@ -262,6 +266,9 @@ curl.exe -Iv https://xn--wqv704g2uc.com 2>&1 | Select-String "issuer|subject|HTT
 | 2026-11-11 补测：`node --check functions/api/*.js` | ✅ 7 个文件语法全通过（Node 22.22.2） |
 | 2026-11-11 补测：限流单测 | ✅ 8/8 通过（阈值、429 + `Retry-After`、IP/scope 隔离、窗口过期恢复、可信 IP 优先） |
 | 2026-11-11 补测：`GET /api/_ai` | ✅ 404（下划线共用模块不暴露为路由） |
+| 2026-11-11 补测：输入清洗 + 接口集成测试 | ✅ 15/15 通过（clean / duplicate / 限流回归 / mock KV 下 board、room、forum 写入与幂等） |
+| 2026-11-11 补测：头像本地化 | ✅ 产物无 `raw.githubusercontent.com`；`/cute/photo/avatar.jpg` 在 `dist/client` 且字节一致 |
+| 2026-11-11 补测：cute 静态页 | ✅ 9 页预渲染（比原来多 2 页，crawler 跟进新链接），但 3 个 HTML 的 md5 与 `public/cute/` 完全一致，未被覆盖 |
 
 预览图：`preview-home.png`、`preview-works.png`、`preview-cute.png`。
 
@@ -287,6 +294,9 @@ curl.exe -Iv https://xn--wqv704g2uc.com 2>&1 | Select-String "issuer|subject|HTT
 | push 到 `xiaowulai-s/Personal-info` 后线上没更新 | Pages 项目可能仍连旧仓库；检查 `deploy-cloudflare.yml` 的两个 Secret 是否配置 |
 | Actions 的 Build 步骤失败 | 曾因仓库只有 `bun.lock` 却走 `npm install`；workflow 已统一改为 bun |
 | Actions 显示部署步骤 skipped | 没配 `CLOUDFLARE_API_TOKEN`，只构建不部署 —— 这是预期行为，线上不会变 |
+| 同一条留言刷新后还是只有一条 | 幂等去重生效（同 IP 60 秒内相同内容），预期行为 |
+| 主站头像裂图 | 已改用 `/cute/photo/avatar.jpg`；删 `public/cute/photo/` 会一起坏 |
+| 多人同时发言偶发丢消息 | KV 无原子写，现有方案只缩短窗口；根治需 Durable Objects / D1 |
 
 ---
 

@@ -23,8 +23,9 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const AVATAR =
-  "https://raw.githubusercontent.com/Chanray-May9/Chanray/refs/heads/main/%E5%A4%B4%E5%83%8F.jpg";
+// 与仓库根目录「头像.jpg」字节完全相同（md5 5fd7674b…，792971 B），已在 public 下。
+// 改用本地静态资源，不再依赖 GitHub raw 外链（国内访问不稳）。
+const AVATAR = "/cute/photo/avatar.jpg";
 
 function Home() {
   useSplitReveal("#hero-name", 200);
