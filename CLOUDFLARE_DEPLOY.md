@@ -1,6 +1,6 @@
 # 郭权锐.com → Cloudflare Pages 运维手册
 
-> **状态：已上线**（2026-11-11 只读复测）。下面的「部署步骤」是当时的实施记录，保留作回滚/重建参考，不需要重做。
+> **状态：站点已上线**（2026-11-11 只读复测），但**仓库里的新改动尚未部署** —— 线上跑的仍是旧版接口。下面的「部署步骤」是当时的实施记录，保留作回滚/重建参考，不需要重做。
 
 站点：`https://郭权锐.com`　punycode：**`xn--wqv704g2uc.com`**
 Cloudflare 项目名：**`chanray`**　默认域：`chanray.pages.dev`（已 307 跳到中文域）
@@ -20,7 +20,8 @@ Cloudflare 项目名：**`chanray`**　默认域：`chanray.pages.dev`（已 307
 | `/api/board`、`rate`、`room`、`forum` GET | ✅ 全 200 |
 | `BOARD` KV | ✅ 已绑定，已有真实留言数据 |
 | `ZHIPU_API_KEY` | ⚠️ 未验证（未发 POST，避免消耗线上额度） |
-| 本地 git | `main` 已提交、**尚未 push**；远端为空仓库，可直接快进推送 |
+| 代码仓库 | `main` 已推送至 `xiaowulai-s/Personal-info`（**private**），本地与远端一致；改动尚未部署到线上 |
+| 仓库可见性 | private（2026-11-11 13:40 核实），匿名 API / 网页 / raw 全 404；查 Actions 需带凭据 |
 
 ---
 
@@ -86,15 +87,16 @@ Cloudflare（DNS + CDN + 证书）
 
 ## 部署步骤（历史记录，2–9 已完成，仅作回滚参考）
 
-### 1. 推代码 —— **待执行**
+### 1. 推代码 —— **已完成**
 
-本地已完成基线提交，按约定**攒批再 push**，首次推送会创建远端 `main`：
+本地基线提交后按约定攒批推送，首次推送创建了远端 `main`；之后有 upstream，直接 `git push` 即可：
 
 ```powershell
-git push -u origin main
+git push -u origin main   # 仅首次
+git push                  # 之后
 ```
 
-> 仓库是 public 的，push 等于公开源码（`wrangler.jsonc` 的 KV id、`deploy-cloudflare.yml` 的 account id 会一并公开，无密钥）。推之前确认账号有写权限。
+> 仓库当前为 **private**（2026-11-11 13:40 核实），push 不会公开源码；仍需账号有写权限。若日后改回 public，`wrangler.jsonc` 的 KV id 与 `deploy-cloudflare.yml` 的 account id 会一并公开（无密钥）。私有仓库的匿名 API / 网页 / raw 访问返回 404，查 Actions 必须带凭据。
 
 ### 2. Dynadot：NS 换成 Cloudflare（已完成）
 
@@ -297,6 +299,7 @@ curl.exe -Iv https://xn--wqv704g2uc.com 2>&1 | Select-String "issuer|subject|HTT
 | 同一条留言刷新后还是只有一条 | 幂等去重生效（同 IP 60 秒内相同内容），预期行为 |
 | 主站头像裂图 | 已改用 `/cute/photo/avatar.jpg`；删 `public/cute/photo/` 会一起坏 |
 | 多人同时发言偶发丢消息 | KV 无原子写，现有方案只缩短窗口；根治需 Durable Objects / D1 |
+| 私有仓库的匿名 API / 网页 / raw 全 404 | 仓库已设 private，不是仓库丢失；查 Actions / API 需带凭据 |
 
 ---
 
