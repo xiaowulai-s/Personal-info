@@ -63,7 +63,7 @@ export async function aiChat(messages) {
     const { reply } = await post("/api/chat", { mode: "chat", messages: messages.slice(-10) });
     return reply;
   } catch (e) {
-    if (isClientError(e)) return "（刚刚发送太快啦，等一下再和锐锐酱说话 ✿）";
+    if (isClientError(e)) return "（刚刚发送太快啦，等一下再和西西酱说话 ✿）";
     return "AI 服务还没连上（预览模式）。部署到 Cloudflare 之后我就能真的陪你聊天啦 (｡•́︿•̀｡)";
   }
 }
@@ -121,8 +121,8 @@ export async function roomSend(msg) {
     if (isClientError(e)) return await roomFetch(0);
     const list = ls.get("room", []);
     list.push({ ...msg, t: Date.now() });
-    if (/@锐锐酱/.test(msg.text))
-      list.push({ name: "锐锐酱", ai: true, text: "（预览模式下我先装个睡，部署后 @ 我就真的会回话哦）", t: Date.now() + 1 });
+    if (/@西西酱/.test(msg.text))
+      list.push({ name: "西西酱", ai: true, text: "（预览模式下我先装个睡，部署后 @ 我就真的会回话哦）", t: Date.now() + 1 });
     ls.set("room", list.slice(-100)); return list;
   }
 }

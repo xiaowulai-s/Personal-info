@@ -2,6 +2,8 @@
 
 > **状态：站点已上线**（2026-11-11 只读复测），但**仓库里的新改动尚未部署** —— 线上跑的仍是旧版接口。下面的「部署步骤」是当时的实施记录，保留作回滚/重建参考，不需要重做。
 
+> **2026-12-30 更新**：主部署目标已改为 **GitHub Pages 项目页** `https://xiaowulai-s.github.io/Personal-info/`，`vite.config.ts` 的 `base` 为 `/Personal-info/`，由 `.github/workflows/deploy-pages.yml` 在 push 到 `main` 时自动部署（仓库须为 public，Settings → Pages → Source 选 GitHub Actions）。GitHub Pages 只提供静态资源、没有 Pages Functions，`/api/*` 会退回 localStorage 预览模式。以下 Cloudflare Pages 内容保留作旧站/回滚参考，其域名 `xn--wqv704g2uc.com` 目前仍服务旧版。
+
 站点：`https://郭权锐.com`　punycode：**`xn--wqv704g2uc.com`**
 Cloudflare 项目名：**`chanray`**　默认域：`chanray.pages.dev`（已 307 跳到中文域）
 **代码仓库（本地 `origin`）：`xiaowulai-s/Personal-info`** — `https://github.com/xiaowulai-s/Personal-info.git`，分支 `main`

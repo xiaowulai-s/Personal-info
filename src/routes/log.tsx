@@ -6,9 +6,9 @@ import { useScrollReveal, useSplitReveal, ScrambleHover, GlowOrb } from "@/compo
 export const Route = createFileRoute("/log")({
   head: () => ({
     meta: [
-      { title: "是锐锐呀" },
-      { name: "description", content: "郭权锐的成长与求学时间线。" },
-      { property: "og:title", content: "是锐锐呀" },
+      { title: "是西西呀" },
+      { name: "description", content: "侯永志的成长与求学时间线。" },
+      { property: "og:title", content: "是西西呀" },
     ],
   }),
   component: Log,
@@ -16,52 +16,46 @@ export const Route = createFileRoute("/log")({
 
 const ENTRIES = [
   {
-    date: "2029.09.01",
-    code: "0008",
-    title: "新的坐标 · 重庆科技大学",
-    body: "计划进入重庆科技大学继续向前，把下一段学习和成长写进更大的地图。",
-  },
-  {
-    date: "2026.09.01",
-    code: "0007",
-    title: "建工新程",
-    body: "即将进入重庆建筑工程职业学院，让新的专业方向和校园生活正式启动。",
-  },
-  {
-    date: "2026.03.22",
-    code: "0006",
-    title: "单招节点达成",
-    body: "完成普通高校招生高职分类考试，为下一阶段的升学路线按下确认键。",
-  },
-  {
     date: "2023.09.01",
+    code: "0007",
+    title: "VibeCode 纪元",
+    body: "走进 AI 辅助编程时代，以 VibeCode 工作者的身份，把想法直接编译成会发光的现实。",
+  },
+  {
+    date: "2019.09.01",
+    code: "0006",
+    title: "大学阶段开启",
+    body: "进入大学，在新的专业方向和校园生活里继续为自己的坐标系扩容。",
+  },
+  {
+    date: "2016.09.01",
     code: "0005",
-    title: "长二中信号接入",
-    body: "进入长寿二中，在新的课堂、节奏和同伴关系里继续积累能量。",
+    title: "高中信号接入",
+    body: "进入高中，在更快的节奏里继续积累能量。",
   },
   {
-    date: "2020.09.01",
+    date: "2013.09.01",
     code: "0004",
-    title: "松树桥阶段开启",
-    body: "进入渝北区松树桥中学校，青春的第一段长线任务从这里展开。",
+    title: "初中阶段开启",
+    body: "青春的第一段长线任务从这里展开。",
   },
   {
-    date: "2014.09.01",
+    date: "2007.09.01",
     code: "0003",
-    title: "新牌坊初启航",
-    body: "进入重庆新牌坊小学校，开始把世界一点点写进自己的坐标系。",
+    title: "小学初启航",
+    body: "开始把世界一点点写进自己的坐标系。",
   },
   {
-    date: "2011.09.01",
+    date: "2004.09.01",
     code: "0002",
-    title: "汇景台第一站",
-    body: "走进汇景台幼儿园，人生里的第一批朋友、游戏和好奇心开始发光。",
+    title: "幼儿园第一站",
+    body: "人生里的第一批朋友、游戏和好奇心开始发光。",
   },
   {
-    date: "2008.05.09",
+    date: "2000.11.05",
     code: "0001",
-    title: "锐锐上线",
-    body: "这一天，属于郭权锐的故事正式开始。",
+    title: "西西上线",
+    body: "这一天，属于侯永志的故事正式开始。",
   },
 ];
 
@@ -98,7 +92,7 @@ function Log() {
             TIMELINE
           </h1>
           <p data-reveal className="mt-6 max-w-2xl text-lg text-muted-foreground">
-            从出生到求学，再到未来计划的时间坐标。由下至上，记录锐锐一路走来的关键节点。
+            从出生到求学，再到未来计划的时间坐标。由下至上，记录西西一路走来的关键节点。
           </p>
         </div>
       </section>

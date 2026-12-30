@@ -14,9 +14,9 @@ import gal5 from "@/assets/gal-5.jpg";
 export const Route = createFileRoute("/works")({
   head: () => ({
     meta: [
-      { title: "是锐锐呀" },
-      { name: "description", content: "Chanray 的项目与实验作品集。" },
-      { property: "og:title", content: "是锐锐呀" },
+      { title: "是西西呀" },
+      { name: "description", content: "侯永志的项目与实验作品集。" },
+      { property: "og:title", content: "是西西呀" },
     ],
   }),
   component: Works,
@@ -36,7 +36,7 @@ const PROJECTS = [
   },
   {
     code: "PRJ-002",
-    name: "MAY9.ENGINE",
+    name: "NOV05.ENGINE",
     tag: "Animation Lab",
     year: "2025",
     role: "Author",
@@ -47,12 +47,12 @@ const PROJECTS = [
   },
   {
     code: "PRJ-003",
-    name: "SCPQ · FEED",
-    tag: "Content / Video",
+    name: "VIBE.LAB",
+    tag: "AI / VibeCode",
     year: "2024 — now",
     role: "Creator",
-    stack: ["TikTok", "Douyin", "Edit"],
-    blurb: "在 TikTok 与抖音上分享 SCP / 二次元短视频。把故事做成会发光的卡片。",
+    stack: ["AI", "Prompt", "VibeCode"],
+    blurb: "以 VibeCode 的方式与 AI 协作，把想法快速变成会发光的页面。第四次工业革命里的个人工作流实验。",
     img: gal1,
     accent: "from-primary to-foreground",
   },
@@ -141,7 +141,7 @@ function Works() {
               <div className="mt-8 flex gap-3">
                 <a
                   data-magnet
-                  href="https://github.com/Chanray-May9"
+                  href="https://github.com/XiaoWuLai"
                   target="_blank"
                   rel="noreferrer"
                   className="btn-mecha mecha-clip"

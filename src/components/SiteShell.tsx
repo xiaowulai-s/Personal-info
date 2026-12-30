@@ -37,7 +37,7 @@ export function SiteHeader() {
             <span className="relative inline-block h-2 w-2 rotate-45 bg-primary shadow-[0_0_10px_var(--neon)]">
               <span className="absolute inset-0 animate-ping bg-primary" />
             </span>
-            MAY9 // CHANRAY
+            NOV05 // HOUXIXI
           </Link>
 
           <nav className="hidden gap-7 font-mono text-[11px] uppercase tracking-[0.25em] sm:flex">
@@ -105,9 +105,9 @@ export function SiteFooter() {
     <footer className="relative mt-20 border-t border-border/50 bg-card/30">
       <div className="mx-auto grid max-w-7xl gap-8 px-6 py-12 sm:grid-cols-3">
         <div>
-          <div className="font-display text-lg font-bold text-gradient">CHANRAY // 郭权锐</div>
+          <div className="font-display text-lg font-bold text-gradient">HOUXIXI // 侯永志</div>
           <p className="mt-2 font-mono text-xs text-muted-foreground">
-            // Pink Protocol · Mecha Frontend · 2008.05.09
+            // Pink Protocol · Mecha Frontend · 2000.11.05
           </p>
         </div>
         <div>
@@ -125,15 +125,13 @@ export function SiteFooter() {
         <div>
           <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-primary">SIGNAL</div>
           <ul className="mt-3 space-y-1 font-mono text-xs">
-            <li><a className="text-muted-foreground hover:text-primary" href="https://github.com/Chanray-May9" target="_blank" rel="noreferrer">github · Chanray-May9</a></li>
-            <li><a className="text-muted-foreground hover:text-primary" href="https://x.com/PowersharpGuo" target="_blank" rel="noreferrer">x · @PowersharpGuo</a></li>
-            <li><a className="text-muted-foreground hover:text-primary" href="mailto:gqr20080509@gmail.com">mail · gqr20080509@gmail.com</a></li>
+            <li><a className="text-muted-foreground hover:text-primary" href="https://github.com/XiaoWuLai" target="_blank" rel="noreferrer">github · XiaoWuLai</a></li>
           </ul>
         </div>
       </div>
       <div className="border-t border-border/40">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-6 py-5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground sm:flex-row">
-          <div>© 2008.05.09 — ∞ · CHANRAY UNIT</div>
+          <div>© 2000.11.05 — ∞ · HOUXIXI UNIT</div>
           <div className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
             built with anime.js · react · pink protocol

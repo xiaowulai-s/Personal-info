@@ -1,4 +1,4 @@
-// Forum threads + replies in KV (namespace BOARD). Mention @锐锐酱 in a reply to summon the AI.
+// Forum threads + replies in KV (namespace BOARD). Mention @西西酱 in a reply to summon the AI.
 import { askAI } from "./_ai.js";
 import { limit, tooMany, clean, duplicate } from "./_guard.js";
 const KEY = "forum";
@@ -39,8 +39,8 @@ export async function onRequestPost({ request, env }) {
     if (th.replies.length > 50) th.replies.shift();
     threadId = th.id;
     // AI 召唤单独限流：命中时回复照常写入，只跳过 AI 回复
-    if (/@锐锐酱/.test(text) && limit(request, "forum:ai", MAX_AI_PER_MIN).ok) {
-      aiPrompt = `你在锐锐个人网站的论坛里被 @ 了。帖子标题「${th.title}」，正文「${th.body}」。${name} 对你说：「${text.replace("@锐锐酱", "")}」。请像论坛网友一样简短回复（60字内）。`;
+    if (/@西西酱/.test(text) && limit(request, "forum:ai", MAX_AI_PER_MIN).ok) {
+      aiPrompt = `你在西西个人网站的论坛里被 @ 了。帖子标题「${th.title}」，正文「${th.body}」。${name} 对你说：「${text.replace("@西西酱", "")}」。请像论坛网友一样简短回复（60字内）。`;
     }
   } else return json({ error: "bad op" }, 400);
 
@@ -53,7 +53,7 @@ export async function onRequestPost({ request, env }) {
       const fresh = await load(env);
       const th = fresh.find((x) => x.id === threadId);
       if (th) {
-        th.replies.push({ name: "锐锐酱", ai: true, text: clean(reply), t: Date.now() });
+        th.replies.push({ name: "西西酱", ai: true, text: clean(reply), t: Date.now() });
         await save(env, fresh);
         return json(fresh);
       }

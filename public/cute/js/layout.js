@@ -13,7 +13,7 @@ export function mountLayout(active) {
     "afterbegin",
     `<canvas id="bg3d"></canvas><canvas id="fx"></canvas>
     <nav id="nav">
-      <a class="logo" href="index.html"><img src="photo/avatar.jpg" alt=""><span>是锐锐呀 ✿</span></a>
+      <a class="logo" href="index.html"><img src="photo/avatar.jpg" alt=""><span>是西西呀 ✿</span></a>
       <div class="links">${PAGES.map(([f, n]) =>
         `<a href="${f}" ${f === active ? 'class="on"' : ""}>${n}</a>`).join("")}
       </div>
@@ -21,14 +21,14 @@ export function mountLayout(active) {
   );
   document.body.insertAdjacentHTML(
     "beforeend",
-    `<footer><p>✿ 2026 · 是锐锐呀 · 手写于凌晨两点半 ✿</p>
-      <p class="foot-tip">这个站没有后台管理系统，锐锐直接改代码。</p></footer>
+    `<footer><p>✿ 2026 · 是西西呀 · 手写于凌晨两点半 ✿</p>
+      <p class="foot-tip">这个站没有后台管理系统，西西直接改代码。</p></footer>
     <div id="chatWidget">
-      <button id="chatToggle" title="和锐锐酱聊两句"><img src="photo/avatar.jpg" alt="锐锐酱"><span class="chat-dot"></span></button>
+      <button id="chatToggle" title="和西西酱聊两句"><img src="photo/avatar.jpg" alt="西西酱"><span class="chat-dot"></span></button>
       <div id="chatPanel">
-        <div class="chat-head">🌸 锐锐酱 <small>AI 分身 · 在线</small><span id="chatClose">—</span></div>
+        <div class="chat-head">🌸 西西酱 <small>AI 分身 · 在线</small><span id="chatClose">—</span></div>
         <div class="chat-body" id="chatBody">
-          <div class="msg ai">来啦？我是锐锐酱，本体不在的时候这里我说了算 (◕‿◕✿)</div>
+          <div class="msg ai">来啦？我是西西酱，本体不在的时候这里我说了算 (◕‿◕✿)</div>
         </div>
         <form class="chat-input" id="chatForm">
           <input id="chatText" placeholder="说点什么…" maxlength="200" autocomplete="off">
@@ -38,7 +38,7 @@ export function mountLayout(active) {
     </div>`
   );
   initWidget();
-  console.log("%c✿ 你打开了控制台？果然是同行！源码在 github.com/Chanray-May9/Chanray ✿", "color:#f4679d;font-size:14px");
+  console.log("%c✿ 你打开了控制台？果然是同行！源码在 github.com/XiaoWuLai ✿", "color:#f4679d;font-size:14px");
 }
 
 import { aiChat } from "./api.js";

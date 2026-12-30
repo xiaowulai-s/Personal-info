@@ -14,18 +14,18 @@ import { DecryptedText } from "@/components/DecryptedText";import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "是锐锐呀" },
-      { name: "description", content: "是锐锐呀，郭权锐的个人主页。" },
-      { property: "og:title", content: "是锐锐呀" },
-      { property: "og:description", content: "郭权锐的个人主页，记录成长、影像与连接方式。" },
+      { title: "是西西呀" },
+      { name: "description", content: "是西西呀，侯永志的个人主页。" },
+      { property: "og:title", content: "是西西呀" },
+      { property: "og:description", content: "侯永志的个人主页，记录成长、影像与连接方式。" },
     ],
   }),
   component: Home,
 });
 
-// 与仓库根目录「头像.jpg」字节完全相同（md5 5fd7674b…，792971 B），已在 public 下。
-// 改用本地静态资源，不再依赖 GitHub raw 外链（国内访问不稳）。
-const AVATAR = "/cute/photo/avatar.jpg";
+// 与仓库根目录「头像.jpg」字节完全相同（md5 4eef0a20…，126790 B），已在 public 下。
+// 用 BASE_URL 兼容根域与 GitHub Pages 子路径，不依赖 GitHub raw 外链。
+const AVATAR = `${import.meta.env.BASE_URL}cute/photo/avatar.jpg`;
 
 function Home() {
   useSplitReveal("#hero-name", 200);
@@ -98,18 +98,18 @@ function Home() {
               id="hero-name"
               className="font-display text-[clamp(3.5rem,11vw,9rem)] font-black leading-[0.85] tracking-tight text-gradient text-glow"
             >
-              CHANRAY
+              HOUXIXI
             </h1>
             <h2
               id="hero-cn"
               className="mt-2 font-display text-[clamp(2rem,6vw,4rem)] font-bold leading-none text-foreground"
             >
-              郭 权 锐
+              侯 永 志
             </h2>
 
             <p className="hero-chip mt-8 max-w-xl text-base leading-relaxed text-muted-foreground">
-              一个出生于 <span className="text-primary">2008.05.09</span> 的二次元 /
-              科幻迷与代码爱好者。 在屏幕的像素之间搭建会发光的机甲、会呼吸的粉色界面。
+              一个出生于 <span className="text-primary">2000.11.05</span> 的代码爱好者与
+              VibeCode 工作者。 在第四次工业革命的浪潮里，搭建会发光的机甲、会呼吸的粉色界面。
               <br />
               <span className="font-mono text-xs text-foreground/60">
                 <DecryptedText text="// HOBBY: anime · synthwave · web magic" trigger="view" />
@@ -126,7 +126,7 @@ function Home() {
               </Link>
               <a
                 data-magnet
-                href="https://github.com/Chanray-May9"
+                href="https://github.com/XiaoWuLai"
                 target="_blank"
                 rel="noreferrer"
                 className="btn-mecha mecha-clip"
@@ -147,7 +147,7 @@ function Home() {
             </div>
 
             <div className="hero-chip mt-14 grid max-w-md grid-cols-3 gap-6 border-t border-border/60 pt-6 font-mono">
-              <Stat label="YEAR.BORN" value={2008} />
+              <Stat label="YEAR.BORN" value={2000} />
               <Stat label="PROJECTS" value={12} />
               <Stat label="COFFEE.ML" value={9999} />
             </div>
@@ -166,7 +166,7 @@ function Home() {
               id="avatar-wrap"
               className="absolute inset-16 overflow-hidden rounded-full border-2 border-primary/60 shadow-[var(--shadow-neon)]"
             >
-              <img src={AVATAR} alt="Chanray avatar" className="h-full w-full object-cover" />
+              <img src={AVATAR} alt="HOUXIXI avatar" className="h-full w-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-primary/30 via-transparent to-transparent mix-blend-overlay" />
             </div>
 
@@ -187,8 +187,8 @@ function Home() {
               </svg>
             ))}
 
-            <FloatingTag className="left-0 top-10" text="ID · MAY9-08" />
-            <FloatingTag className="right-0 top-1/3" text="MODEL · CHANRAY" />
+            <FloatingTag className="left-0 top-10" text="ID · NOV05-00" />
+            <FloatingTag className="right-0 top-1/3" text="MODEL · HOUXIXI" />
             <FloatingTag className="left-2 bottom-12" text="STATUS · ACTIVE" />
           </div>
         </div>
@@ -206,13 +206,13 @@ function Home() {
               {[
                 "二次元",
                 "★",
-                "CHANRAY",
+                "HOUXIXI",
                 "◆",
                 "PINK PROTOCOL",
                 "✦",
                 "MECHA / NEON",
                 "❀",
-                "MAY9 / 2008",
+                "NOV05 / 2000",
                 "★",
                 "Powered by anime.js",
               ].map((t, i) => (

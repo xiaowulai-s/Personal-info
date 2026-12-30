@@ -1,4 +1,4 @@
-// AI endpoint: chat with 锐锐酱, or generate a site theme from a description.
+// AI endpoint: chat with 西西酱, or generate a site theme from a description.
 import { askAI, PERSONA } from "./_ai.js";
 import { limit, tooMany } from "./_guard.js";
 const MAX_PER_MIN = 8;

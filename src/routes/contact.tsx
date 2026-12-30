@@ -14,9 +14,9 @@ import { DecryptedText } from "@/components/DecryptedText";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "是锐锐呀" },
+      { title: "是西西呀" },
       { name: "description", content: "通讯频段：GitHub / X / TikTok / 抖音 / 微信 / Mail。" },
-      { property: "og:title", content: "是锐锐呀" },
+      { property: "og:title", content: "是西西呀" },
     ],
   }),
   component: Contact,
@@ -25,33 +25,10 @@ export const Route = createFileRoute("/contact")({
 const SOCIALS = [
   {
     label: "GitHub",
-    handle: "Chanray-May9",
-    href: "https://github.com/Chanray-May9",
+    handle: "XiaoWuLai",
+    href: "https://github.com/XiaoWuLai",
     code: "GH-04",
-    copy: "Chanray-May9",
-  },
-  {
-    label: "X / Twitter",
-    handle: "@PowersharpGuo",
-    href: "https://x.com/PowersharpGuo",
-    code: "X-07",
-    copy: "@PowersharpGuo",
-  },
-  {
-    label: "TikTok",
-    handle: "@may9_chanray",
-    href: "https://www.tiktok.com/@may9_chanray",
-    code: "TT-11",
-    copy: "@may9_chanray",
-  },
-  { label: "Douyin / 抖音", handle: "SCPQ", href: "#", code: "DY-09", copy: "SCPQ" },
-  { label: "WeChat / 微信", handle: "May9-QR", href: "#", code: "WX-02", copy: "May9-QR" },
-  {
-    label: "E-Mail",
-    handle: "gqr20080509@gmail.com",
-    href: "mailto:gqr20080509@gmail.com",
-    code: "ML-01",
-    copy: "gqr20080509@gmail.com",
+    copy: "XiaoWuLai",
   },
 ];
 
@@ -147,21 +124,23 @@ function Contact() {
         >
           <div>
             <div className="font-mono text-xs uppercase tracking-[0.3em] text-primary">
-              // QUICK · MAIL
+              // QUICK · GITHUB
             </div>
             <div className="mt-2 font-display text-3xl font-bold">
-              <ScrambleHover text="gqr20080509@gmail.com" />
+              <ScrambleHover text="github.com/XiaoWuLai" />
             </div>
             <div className="mt-1 font-mono text-xs text-muted-foreground">
-              主要联系邮箱 · 工作 / 合作优先
+              开源主页 · 作品与代码都在这里
             </div>
           </div>
           <a
             data-magnet
-            href="mailto:gqr20080509@gmail.com"
+            href="https://github.com/XiaoWuLai"
+            target="_blank"
+            rel="noreferrer"
             className="btn-mecha primary mecha-clip"
           >
-            SEND TRANSMISSION →
+            OPEN GITHUB →
           </a>
         </div>
 
@@ -169,11 +148,11 @@ function Contact() {
           data-reveal
           className="mt-8 text-center font-mono text-xs uppercase tracking-[0.3em] text-primary"
         >
-          AI 分身「锐锐酱」· 在
-          <a href="/cute/chat.html" className="mx-1 underline underline-offset-4 hover:text-foreground">聊天室</a>
+          AI 分身「西西酱」· 在
+          <a href={`${import.meta.env.BASE_URL}cute/chat.html`} className="mx-1 underline underline-offset-4 hover:text-foreground">聊天室</a>
           /
-          <a href="/cute/forum.html" className="mx-1 underline underline-offset-4 hover:text-foreground">论坛</a>
-          @锐锐酱 召唤
+          <a href={`${import.meta.env.BASE_URL}cute/forum.html`} className="mx-1 underline underline-offset-4 hover:text-foreground">论坛</a>
+          @西西酱 召唤
         </div>
       </section>
     </main>

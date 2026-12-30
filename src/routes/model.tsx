@@ -6,7 +6,7 @@ import { ModelViewer } from "@/components/ModelViewer";
 export const Route = createFileRoute("/model")({
   head: () => ({
     meta: [
-      { title: "是锐锐呀 · 3D MODEL" },
+      { title: "是西西呀 · 3D MODEL" },
       { name: "description", content: "3D 模型展示。" },
     ],
   }),

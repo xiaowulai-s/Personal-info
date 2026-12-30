@@ -1,14 +1,13 @@
-name: Deploy GitHub Pages (已迁移到 Cloudflare Pages)
+name: Deploy GitHub Pages
 
-# 站点现在部署在 Cloudflare Pages 项目 chanray，
-# 自定义域名 https://xn--wqv704g2uc.com（郭权锐.com）。
-#
-# vite.config.ts 的 base 已从 "/Chanray/" 改为 "/"，
-# 因此本 workflow 若自动运行会把一个根路径版本的产物发到
-# github.io/Chanray/ 子路径下，打开就是白屏。
-# 所以这里停用了 push 自动触发，只保留手动回滚能力。
+# 部署到 https://xiaowulai-s.github.io/Personal-info/
+# vite.config.ts 的 base 为 "/Personal-info/"，只在该子路径下运行。
+# 前置条件：仓库为 public（免费账号的 GitHub Pages 要求），
+# 且 Settings → Pages → Build and deployment → Source 选 GitHub Actions。
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -30,13 +29,18 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: "22"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
 
       - name: Install dependencies
-        run: npm install --package-lock=false
+        run: bun install --frozen-lockfile
 
       - name: Build
-        run: npm run build
+        run: bun run build
 
       - name: Prepare Pages artifact
         run: |

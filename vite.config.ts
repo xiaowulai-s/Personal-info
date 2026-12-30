@@ -6,9 +6,8 @@
 // You can pass additional config via defineConfig({ vite: { ... } }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-// Static build served from the domain root by Cloudflare Pages.
-// base 必须是 "/"：站点现在挂在 https://郭权锐.com 根路径，
-// 不再是 GitHub Pages 项目页的子路径 /Chanray/。
+// GitHub Pages 项目页：https://xiaowulai-s.github.io/Personal-info/
+// base 必须带仓库名子路径，否则 /assets/* 会指到域名根、打开白屏。
 export default defineConfig({
   cloudflare: false,
   tanstackStart: {
@@ -25,6 +24,6 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
-    base: "/",
+    base: "/Personal-info/",
   },
 });

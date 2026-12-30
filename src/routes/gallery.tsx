@@ -18,9 +18,9 @@ import photo11 from "../../photo/66dfd9d731ad3ae8524b338d0fbfaac9.jpg";
 export const Route = createFileRoute("/gallery")({
   head: () => ({
     meta: [
-      { title: "是锐锐呀" },
-      { name: "description", content: "锐锐的 AI 生成照片档案，收录随机生成的视觉照片。" },
-      { property: "og:title", content: "是锐锐呀" },
+      { title: "是西西呀" },
+      { name: "description", content: "西西的 AI 生成照片档案，收录随机生成的视觉照片。" },
+      { property: "og:title", content: "是西西呀" },
     ],
   }),
   component: Gallery,
@@ -93,7 +93,7 @@ function Gallery() {
             ARCHIVE.IMG
           </h1>
           <p data-reveal className="mt-6 max-w-2xl text-lg text-muted-foreground">
-            这里收录锐锐生成的一组随机 AI 照片。每一张都是独立的视觉切片，点击放大，← / → 切换。
+            这里收录西西生成的一组随机 AI 照片。每一张都是独立的视觉切片，点击放大，← / → 切换。
           </p>
         </div>
       </section>

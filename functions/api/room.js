@@ -1,4 +1,4 @@
-// Public chat room in KV, polled by clients. @锐锐酱 summons the AI into the room.
+// Public chat room in KV, polled by clients. @西西酱 summons the AI into the room.
 import { askAI } from "./_ai.js";
 import { limit, tooMany, clean, duplicate } from "./_guard.js";
 const KEY = "room";
@@ -32,15 +32,15 @@ export async function onRequestPost({ request, env }) {
   await env.BOARD.put(KEY, JSON.stringify(list.slice(-100)));
 
   // AI 召唤单独限流：命中时不丢用户消息，只跳过 AI 回复，避免烧上游额度
-  if (/@锐锐酱/.test(text) && limit(request, "room:ai", MAX_AI_PER_MIN).ok) {
+  if (/@西西酱/.test(text) && limit(request, "room:ai", MAX_AI_PER_MIN).ok) {
     const recent = list.slice(-8).map((m) => `${m.name}: ${m.text}`).join("\n");
     const reply = await askAI(env, [
-      { role: "user", content: `你在锐锐个人网站的公共聊天室里。最近的聊天记录：\n${recent}\n\n${name} @了你。请自然地接话，简短（50字内），像群里的元气网友。` },
+      { role: "user", content: `你在西西个人网站的公共聊天室里。最近的聊天记录：\n${recent}\n\n${name} @了你。请自然地接话，简短（50字内），像群里的元气网友。` },
     ]);
     if (reply) {
       // AI 回复单独重读再写，避免覆盖这段时间内其他人发的消息
       const fresh = JSON.parse((await env.BOARD.get(KEY)) || "[]");
-      fresh.push({ name: "锐锐酱", ai: true, text: clean(reply), t: Date.now() + 1 });
+      fresh.push({ name: "西西酱", ai: true, text: clean(reply), t: Date.now() + 1 });
       await env.BOARD.put(KEY, JSON.stringify(fresh.slice(-100)));
       return json(fresh.slice(-30));
     }

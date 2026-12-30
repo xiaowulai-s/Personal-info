@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>聊天室 ✿ 是锐锐呀</title>
+<title>聊天室 ✿ 是西西呀</title>
 <link rel="icon" href="photo/avatar.jpg">
 <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@300;400;500;700&family=Baloo+2:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
@@ -12,7 +12,7 @@
 <main>
   <section class="section page-top">
     <h2 class="sec-title reveal">🎐 樱花树下 · 公共聊天室</h2>
-    <p class="sec-sub reveal">谁都能说话 · 消息全站共享 · 发 <b>@锐锐酱</b> 可以把 AI 叫出来一起聊</p>
+    <p class="sec-sub reveal">谁都能说话 · 消息全站共享 · 发 <b>@西西酱</b> 可以把 AI 叫出来一起聊</p>
 
     <div class="room-box reveal">
       <div class="room-body" id="roomBody">
@@ -64,7 +64,7 @@ boot("chat.html", () => {
     myName.set(name);
     document.querySelector("#roomText").value = "";
     addAll(await roomSend({ name, text }));
-    setTimeout(poll, 1500); // pick up AI reply quickly after an @锐锐酱
+    setTimeout(poll, 1500); // pick up AI reply quickly after an @西西酱
   };
   document.querySelector("#roomName").value = myName.get();
 });

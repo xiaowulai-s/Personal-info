@@ -1,17 +1,18 @@
 <#
 .SYNOPSIS
-    郭权锐.com 上线验证 —— DNS / 证书 / 静态路由 / Pages Functions 全链路自检
+    GitHub Pages 项目页上线验证 —— 静态路由 / 资源路径 / 身份自检
+    目标：https://xiaowulai-s.github.io/Personal-info/
+    GitHub Pages 没有 Pages Functions，默认跳过 /api/* 检查。
 
 .EXAMPLE
     pwsh -File scripts/verify.ps1
-    pwsh -File scripts/verify.ps1 -Page https://chanray.pages.dev      # 域名还没生效时先验源站
-    pwsh -File scripts/verify.ps1 -SkipApi
+    pwsh -File scripts/verify.ps1 -SkipApi:$false -Page https://xn--wqv704g2uc.com   # 顺带验 Cloudflare 后端
 #>
 [CmdletBinding()]
 param(
-    [string]$Domain = "xn--wqv704g2uc.com",
+    [string]$Domain = "xiaowulai-s.github.io",
     [string]$Page   = "",
-    [switch]$SkipApi
+    [switch]$SkipApi = $true
 )
 
 $ErrorActionPreference = "Continue"
@@ -25,7 +26,7 @@ function Info($m) { Write-Host "  [INFO] $m" -ForegroundColor DarkGray }
 
 function Curl([string[]]$a) { (& curl.exe -s -m 25 @a 2>&1) -join "`n" }
 
-$Base = if ($Page) { $Page.TrimEnd("/") } else { "https://$Domain" }
+$Base = if ($Page) { $Page.TrimEnd("/") } else { "https://$Domain/Personal-info" }
 
 # ── 1. NS ───────────────────────────────────────────────────
 if (-not $Page) {
@@ -72,21 +73,21 @@ foreach ($r in $routes) {
 }
 
 $pageHtml = Curl @("-sL", "$Base/")
-if ($pageHtml -match 'CHANRAY|郭权锐|是锐锐呀') { Ok "首页内容命中（CHANRAY / 郭权锐）" }
-else { No "首页内容不像本站 —— 可能还是 GitHub Pages 或停放页" }
+if ($pageHtml -match 'HOUXIXI|侯永志|西西酱|是西西呀') { Ok "首页内容命中（HOUXIXI / 侯永志 / 西西酱）" }
+else { No "首页内容不像本站 —— 可能旧版未更新或部署失败" }
 
-if ($pageHtml -match 'href="(/assets/[^"]+)"') {
+$origin = ([uri]$Base).GetLeftPart([uri]::UriAuthority)
+if ($pageHtml -match 'href="(/Personal-info/assets/[^"]+)"') {
     $asset = $Matches[1]
-    $ac = Curl @("-sL", "-o", "NUL", "-w", "%{http_code}", "$Base$asset")
-    if ($ac -eq "200") { Ok "资源根路径正确（$asset）" } else { No "资源 $asset → $ac，检查 vite base" }
-} else { No "首页里找不到 /assets/ 根路径引用" }
+    $ac = Curl @("-sL", "-o", "NUL", "-w", "%{http_code}", "$origin$asset")
+    if ($ac -eq "200") { Ok "资源子路径正确（$asset）" } else { No "资源 $asset → $ac，检查 vite base" }
+} else { No "首页里找不到 /Personal-info/assets/ 引用" }
 
-if ($pageHtml -match 'href="/Chanray/') { No "页面里仍有 /Chanray/ 前缀 —— vite.config.ts 的 base 没生效" }
+if ($pageHtml -match 'href="/assets/') { No "页面里仍有根路径 /assets/ —— vite.config.ts 的 base 没生效" }
 
 $headers = Curl @("-sI", "$Base/")
-if ($headers -match '(?i)^server:\s*cloudflare') { Ok "响应头 server: cloudflare" }
-$ray = $headers -split "`n" | Where-Object { $_ -match '(?i)^cf-ray:' }
-if ($ray) { Info ("CF-Ray: " + ($ray -replace '(?i)cf-ray:\s*','').Trim()) }
+if ($headers -match '(?i)^server:\s*github\.com') { Ok "响应头 server: github.com（GitHub Pages）" }
+elseif ($headers -match '(?i)^server:\s*cloudflare') { Info "响应头 server: cloudflare（仍指向旧 Cloudflare 部署）" }
 
 # ── 6. /api/* ───────────────────────────────────────────────
 if (-not $SkipApi) {
